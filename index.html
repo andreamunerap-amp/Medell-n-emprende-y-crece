@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medellín Emprende y Crece — Simulador de escenarios del fondo</title>
+<style>
+  :root {
+    --bg:#0B1220; --panel:#121C30; --panel2:#0F1828; --border:#233047;
+    --blue:#4C9AFF; --blue2:#2563EB; --amber:#F5A524; --green:#4ADE80; --green2:#3E9B4F;
+    --red:#F87171; --text:#DCE6F2; --muted:#8CA0B8; --white:#FFFFFF;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI', Arial, sans-serif; background:var(--bg); color:var(--text); padding:24px; }
+  .wrap { max-width:1100px; margin:0 auto; }
+  h1 { color:var(--white); font-size:24px; margin-bottom:4px; }
+  h1 .dot { color:var(--blue); }
+  .sub { color:var(--muted); margin-bottom:22px; font-size:13.5px; }
+  .pill { display:inline-block; background:var(--panel); border:1px solid var(--border); color:var(--muted); font-size:11px; font-weight:600; border-radius:20px; padding:3px 12px; margin-left:8px; vertical-align:middle; }
+  .grid { display:grid; grid-template-columns: 340px 1fr; gap:18px; }
+  @media (max-width:800px){ .grid{ grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; }
+  .card h2 { font-size:13px; color:var(--blue); margin-bottom:16px; text-transform:uppercase; letter-spacing:1px; font-weight:700; }
+  .ctrl { margin-bottom:18px; }
+  .ctrl label { display:flex; justify-content:space-between; gap:8px; font-size:13px; font-weight:600; color:var(--text); margin-bottom:6px; }
+  .ctrl label output { color:var(--amber); font-weight:700; }
+  input[type=range]{ width:100%; accent-color:var(--blue2); }
+  .hint { font-size:11px; color:var(--muted); margin-top:4px; line-height:1.4; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:18px; }
+  .kpi { background:var(--panel2); border:1px solid var(--border); border-radius:10px; padding:14px; }
+  .kpi .big { font-size:22px; font-weight:700; color:var(--white); }
+  .kpi.green .big { color:var(--green); }
+  .kpi .lbl { font-size:11px; color:var(--muted); margin-top:4px; line-height:1.4; }
+  .fase { border:1px solid var(--border); border-left:4px solid var(--green2); background:var(--panel2); border-radius:0 10px 10px 0; padding:12px 16px; margin-bottom:12px; font-size:13px; line-height:1.55; }
+  .fase b { color:var(--white); }
+  .fase .num { color:var(--green); font-weight:700; }
+  .fase.gold { border-left-color:var(--amber); }
+  .fase.gold .num { color:var(--amber); }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; margin-top:6px; }
+  th { background:#16233C; color:var(--blue); padding:8px 9px; text-align:left; font-weight:700; border-bottom:1px solid var(--border); }
+  td { padding:7px 9px; border-bottom:1px solid var(--border); color:var(--text); }
+  td b { color:var(--white); }
+  tr:hover td { background:#16233C; }
+  .foot { margin-top:18px; font-size:11px; color:var(--muted); line-height:1.6; }
+  .foot a { color:var(--blue); }
+  .scale { height:8px; border-radius:4px; background:linear-gradient(90deg,#C0392B,#F5F5F5,#2E8B45); margin:6px 0 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Medellín Emprende y Crece <span class="dot">·</span> Simulador de escenarios del fondo</h1>
+  <div class="sub">Fondo Patrimonial CTi (endowment) — simulación preliminar de cobertura y componentes. Cifras en millones de COP. Documento de trabajo, no vinculante.
+    <span class="pill">Complemento del heat map FIC 365</span></div>
+  <div class="grid">
+    <div class="card">
+      <h2>Supuestos (editables)</h2>
+      <div class="ctrl">
+        <label>Capital estratégico del mecanismo <output id="oB"></output></label>
+        <input type="range" id="iB" min="50000" max="250000" step="10000" value="100000">
+        <div class="hint">Capital aportado al patrimonio autónomo.</div>
+      </div>
+      <div class="ctrl">
+        <label>Rendimiento anual disponible <output id="oR"></output></label>
+        <input type="range" id="iR" min="2" max="7" step="0.25" value="4.5">
+        <div class="hint">Neto para ejecución, tras preservación del poder adquisitivo, inflación, comisiones y gastos. Escenarios de referencia: 4% y 5%.</div>
+      </div>
+      <div class="ctrl">
+        <label>% del recurso a ejecución directa (Fase 1) <output id="oF"></output></label>
+        <input type="range" id="iF" min="0" max="40" step="1" value="15">
+        <div class="hint">El resto se capitaliza en el fondo. Decisión del Distrito.</div>
+      </div>
+      <div class="ctrl">
+        <label>Costo promedio ponderado por beneficiario <output id="oC"></output></label>
+        <input type="range" id="iC" min="6.5" max="13" step="0.5" value="8">
+        <div class="hint">Referencia: $8 M, ponderando los costos por nivel ($6,5 / $8,5 / $11 / $13 M según madurez).</div>
+      </div>
+      <div class="ctrl">
+        <label>Recurso total del componente <output id="oT"></output></label>
+        <input type="range" id="iT" min="50000" max="200000" step="10000" value="100000">
+        <div class="hint">Referencia: 20% de $500.000 M.</div>
+      </div>
+      <div class="scale"></div>
+      <div class="hint">Rendimiento validable en el heat map de retorno real neto (datos FIC Bancolombia).</div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px;">
+        <h2>Régimen sostenible (Fase 2 — anual, a perpetuidad)</h2>
+        <div class="kpis">
+          <div class="kpi"><div class="big" id="kRend"></div><div class="lbl">Rendimiento anual disponible del fondo</div></div>
+          <div class="kpi"><div class="big" id="kOper"></div><div class="lbl">Desarrollo empresarial y operación territorial (75%)</div></div>
+          <div class="kpi green"><div class="big" id="kCap"></div><div class="lbl">Capitalización en especie (25%)</div></div>
+          <div class="kpi green"><div class="big" id="kBen"></div><div class="lbl">Beneficiarios acompañados por año</div></div>
+        </div>
+        <table>
+          <thead><tr><th>Sensibilidad</th><th>3,5%</th><th>4,0%</th><th>4,5%</th><th>5,0%</th><th>5,5%</th></tr></thead>
+          <tbody id="tSens"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Estrategia de dos fases</h2>
+        <div class="fase" id="f1"></div>
+        <div class="fase" id="f2"></div>
+        <div class="fase gold" id="f3"></div>
+      </div>
+      <div class="foot">Supuestos preliminares sujetos a validación técnica, jurídica, financiera y fiduciaria con el Distrito. El rendimiento disponible depende del portafolio de inversión (IPS) que defina el Comité del Fondo Patrimonial y de las condiciones de mercado. La capitalización en especie (25% del rendimiento disponible) no es automática ni homogénea: se asigna según criterios técnicos, avance mínimo del 50%, plan de inversión aprobado y disponibilidad de recursos, con topes de hasta $10 / $15 / $20 / $25 millones según nivel de madurez.<br>Complemento: heat map de retorno real neto con datos FIC Bancolombia en <a href="https://medemprendeycrece.netlify.app">medemprendeycrece.netlify.app</a>.<br>Créame Incubadora de Empresas · Julio de 2026</div>
+    </div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const M = v => '$' + Math.round(v).toLocaleString('es-CO') + ' M';
+const N = v => Math.round(v).toLocaleString('es-CO');
+function calc(){
+  const B = +$('iB').value, R = +$('iR').value/100, F = +$('iF').value/100, C = +$('iC').value, T = +$('iT').value;
+  $('oB').textContent = M(B); $('oR').textContent = (+$('iR').value).toLocaleString('es-CO') + '%';
+  $('oF').textContent = $('iF').value + '%'; $('oC').textContent = '$' + (+$('iC').value).toLocaleString('es-CO') + ' M';
+  $('oT').textContent = M(T);
+  const rend = B * R, oper = rend * .75, cap = rend * .25, ben = oper / C;
+  $('kRend').textContent = M(rend); $('kOper').textContent = M(oper);
+  $('kCap').textContent = M(cap); $('kBen').textContent = N(ben);
+  let rows = '';
+  const mk = (lbl, fn, fmt, green) => {
+    rows += '<tr><td><b>' + lbl + '</b></td>' + [3.5,4,4.5,5,5.5].map(r => '<td' + (green ? ' style="color:var(--green);font-weight:600;"' : '') + '>' + fmt(fn(r/100)) + '</td>').join('') + '</tr>';
+  };
+  mk('Recursos anuales', r => B*r, M);
+  mk('Beneficiarios/año', r => B*r*.75/C, N, true);
+  mk('Capitalización en especie', r => B*r*.25, M);
+  $('tSens').innerHTML = rows;
+  const dir = T * F, benF1 = dir * .75 / C, capRem = T * (1 - F);
+  const benF2 = capRem * R * .75 / C;
+  const meta = 4700, rem = Math.max(0, meta - benF1);
+  const anios = benF2 > 0 ? rem / benF2 : Infinity;
+  $('f1').innerHTML = '<b>Fase 1 — Arranque (18 meses):</b> con <span class="num">' + M(dir) + '</span> de ejecución directa (' + $('iF').value + '% del recurso, distribuidos 75/25) se atenderían <span class="num">≈' + N(benF1) + ' beneficiarios</span> al culminar los primeros ciclos formativos de las becas.';
+  $('f2').innerHTML = '<b>Fase 2 — Régimen sostenible:</b> los <span class="num">' + M(capRem) + '</span> capitalizados generan <span class="num">' + M(capRem*R) + '/año</span>, para <span class="num">≈' + N(benF2) + ' beneficiarios por año</span> a perpetuidad, sin consumir el capital.';
+  $('f3').innerHTML = '<b>Camino a la meta de 4.700:</b> tras la Fase 1 quedarían ' + N(rem) + ' beneficiarios, alcanzables en <span class="num">≈' + (isFinite(anios) ? anios.toFixed(1) + ' años' : '—') + '</span> de régimen sostenible. El programa continúa operando después de la meta.';
+}
+document.querySelectorAll('input').forEach(i => i.addEventListener('input', calc));
+calc();
+</script>
+</body>
+</html>
